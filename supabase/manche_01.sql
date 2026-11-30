@@ -16,7 +16,8 @@ insert into public.manche_cfg (k, v) values
   -- amis tenus à l'écart du jeu (mêmes personnes que CONFIG.SANS_CARNET)
   ('sans_jeu_ids', '["4db9be0b-23db-4411-8020-a34dd7f6ec1d"]'),
   ('sans_jeu_noms', '["Clément"]'),
-  ('heure_auto', '18')
+  ('heure_auto', '18'),
+  ('debut', '"2026-12-01"')   -- pas de lancement automatique avant cette date (mise en ligne le 30 nov. au soir)
 on conflict (k) do nothing;
 
 create table if not exists public.manche_themes (
@@ -143,6 +144,7 @@ declare t record; d date := _manche_today();
 begin
   if extract(hour from (now() at time zone 'Europe/Paris')) < coalesce((select (v #>> '{}')::int from manche_cfg where k = 'heure_auto'), 18) then return; end if;
   if exists (select 1 from manche_rounds where day = d) then return; end if;
+  if d < coalesce((select (v #>> '{}')::date from manche_cfg where k = 'debut'), d) then return; end if;
   select cat, txt into t from manche_themes
     where txt not in (select theme from manche_rounds order by id desc limit 30)
     order by random() limit 1;
