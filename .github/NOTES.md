@@ -177,5 +177,5 @@ Garde-fous : une même cible au plus une fois / 30 min ; tout est affiché sur L
 - Serveur : `supabase/manche_01.sql` (tables `manche_*`, fonctions `manche_state/launch/send/vote/album`, notifications en file dans
   `manche_outbox`), fonction Supabase `supabase/functions/manche/index.ts` (tick, notifications, expiration), réveil chaque minute
   `supabase/manche_02_cron.sql`. Médias dans le bucket `capsules`, dossier `manche/<manche>/`.
-- Mise en ligne (seulement avec l'accord de Naim) : 1) appliquer manche_01.sql, 2) déployer la fonction `manche` (verify_jwt false),
+- EN LIGNE depuis le 30 nov. 2026 au soir (tables, fonction, réveil querida-manche, écrans). Ancienne procédure : 1) appliquer manche_01.sql, 2) déployer la fonction `manche` (verify_jwt false),
   3) appliquer manche_02_cron.sql, 4) fusionner `manche` dans main. Testé sur Postgres local + Playwright (Romane + 4 amis + Clément).
