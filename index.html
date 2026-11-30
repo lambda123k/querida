@@ -606,7 +606,7 @@ function pushLayer(el){ layers.push(el); document.body.appendChild(el); document
 function popLayer(){ const el = layers.pop(); if (el) el.remove(); if (!layers.length) document.body.style.overflow = ""; }
 function clearLayers(){ while (layers.length) popLayer(); }
 // Filet de sécurité : la page n'est bloquée que si une fenêtre est vraiment ouverte
-const OVERLAYS = ".sheet,.asheet,.backdrop,.player,#qe-obs,#qe-plates,#qe-finale,#qe-intro,#qe-eclipse,#qa-arcade,.qa-game,.bn-wrap";
+const OVERLAYS = ".sheet,.asheet,.backdrop,.player,#qe-obs,#qe-plates,#qe-finale,#qe-intro,#qe-eclipse,#qa-arcade,.qa-game,.bn-wrap,.qd-wrap";
 function syncScrollLock(){ document.body.style.overflow = document.querySelector(OVERLAYS) ? "hidden" : ""; }
 new MutationObserver(syncScrollLock).observe(document.body, { childList:true });
 window.addEventListener("pageshow", syncScrollLock);
@@ -1301,7 +1301,9 @@ if (role === "ami" || role === "romane"){
       pushOn: () => Push.on(),
       capsuleHTML: c => capsuleBody(c),
       plan: () => capsulePlan(), now: () => now(), dates: () => ({ depart: parseDay(CONFIG.DEPART), retour: parseDay(CONFIG.RETOUR) }),
-      openMyCapsule: id => { const c = Store.caps.find(x => x.id === id); if (c) myCapsuleSheet(c); }
+      openMyCapsule: id => { const c = Store.caps.find(x => x.id === id); if (c) myCapsuleSheet(c); },
+      code: () => role === "romane" ? CONFIG.CODE_ROMANE : null,
+      sb: () => ({ url: CONFIG.SUPABASE_URL, key: CONFIG.SUPABASE_KEY })
     };
     loadScript("admin.js?v=6").catch(() => {});
     if (role === "ami") loadScript("enigme.js?v=2").catch(() => {});
@@ -1315,6 +1317,7 @@ if (role === "ami" || role === "romane"){
     loadScript("hub.js?v=10").catch(() => {});
     loadScript("colis.js?v=1").catch(() => {});
     if (role === "ami") loadScript("baron.js?v=60").catch(() => {});
+    loadScript("manche.js?v=1").catch(() => {});
   }catch(e){}
 }
 window.addEventListener("pageshow", e => { if (e.persisted) refreshIfStale(); });

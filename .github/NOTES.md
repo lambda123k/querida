@@ -162,3 +162,20 @@ Garde-fous : une même cible au plus une fois / 30 min ; tout est affiché sur L
 - Implémentation : pouvoirs = lignes de `baron2_wishes` avec `power = true`, `status = 'done'`, `arg` (produit, texte, ciel, prodige) ; `baron2_destin_power`,
   `baron2_destin_reply(p_mode: yes|rev|counter|no)`, `baron2_destin_counter` ; effets client dans `godTick` (main du Destin sur `S.bets`, message plein écran,
   ciel animé), `exileHTML`, `godFete` (primes ×2), `godLog` dans `fundLog` (krach/miracle), `WX_MUL` fleau 0 / beni 2, prodige récolte ×3, `godTag` au classement.
+
+## La manche du jour (codée le 30 nov. 2026, branche `manche`, PAS en ligne)
+- But : faire envoyer du contenu à Romane chaque jour (constat : elle n'ouvre l'appli que pour les capsules, et publie juste après).
+- Règles validées par Naim : une manche par jour ; Romane choisit le thème (liste par catégories « Le plus drôle », « Là, maintenant »,
+  « Pour moi », ou le sien) ; sinon lancement automatique à 18 h (Paris, `manche_cfg.heure_auto`). Envois photo / vocal (30 s) / texte,
+  un par ami et par manche. Le compte à rebours de 30 min ne démarre qu'au 3e envoi ; sans 3 envois en 24 h, fermeture avec ce qu'il y a.
+  Romane reçoit tout d'un coup, SANS les noms, fait son podium (10/6/3 pts d'humour) ; vitesse 3/2/1 (petit bonus) ; deux classements.
+  Puis tout le monde voit tout. Sans verdict en 24 h : dévoilé sans points d'humour. Podiums gardés pour toujours (« Meilleurs moments »),
+  autres envois effacés 7 jours après le verdict (fichier supprimé par la fonction).
+- Clément (SANS_CARNET) tenu à l'écart : pas de carte, envoi refusé, pas de notifications (`manche_cfg.sans_jeu_ids/noms`).
+- Fichiers : `manche.js` (préfixe `qd-`, `data-qd` ; ATTENTION `qm-`/`data-qm` sont pris par marathon.js), carte injectée sous le titre
+  de l'accueil (amis : onglet Capsules ; Romane : onglet Aujourd'hui). Pont : `QUERIDA.code()` et `QUERIDA.sb()` ajoutés dans index.html.
+- Serveur : `supabase/manche_01.sql` (tables `manche_*`, fonctions `manche_state/launch/send/vote/album`, notifications en file dans
+  `manche_outbox`), fonction Supabase `supabase/functions/manche/index.ts` (tick, notifications, expiration), réveil chaque minute
+  `supabase/manche_02_cron.sql`. Médias dans le bucket `capsules`, dossier `manche/<manche>/`.
+- Mise en ligne (seulement avec l'accord de Naim) : 1) appliquer manche_01.sql, 2) déployer la fonction `manche` (verify_jwt false),
+  3) appliquer manche_02_cron.sql, 4) fusionner `manche` dans main. Testé sur Postgres local + Playwright (Romane + 4 amis + Clément).
