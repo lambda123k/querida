@@ -165,8 +165,8 @@ Garde-fous : une même cible au plus une fois / 30 min ; tout est affiché sur L
 
 ## La manche du jour (codée le 30 nov. 2026, branche `manche`, PAS en ligne)
 - But : faire envoyer du contenu à Romane chaque jour (constat : elle n'ouvre l'appli que pour les capsules, et publie juste après).
-- Règles validées par Naim : une manche par jour ; Romane choisit le thème (liste par catégories « Le plus drôle », « Là, maintenant »,
-  « Pour moi », ou le sien) ; sinon lancement automatique à 18 h (Paris, `manche_cfg.heure_auto`). Envois photo / vocal (30 s) / texte,
+- Règles validées par Naim : une manche par jour ; Romane choisit le thème (liste par onglets « Drôle », « Maintenant », « Défis »
+  (17 thèmes validés par Naim, le 1er jet était trop sage), ou le sien, gardé ensuite dans l'onglet « Les miens ») ; sinon lancement automatique à 18 h (Paris, `manche_cfg.heure_auto`). Envois photo / vocal (30 s) / texte,
   un par ami et par manche. Le compte à rebours de 30 min ne démarre qu'au 3e envoi ; sans 3 envois en 24 h, fermeture avec ce qu'il y a.
   Romane reçoit tout d'un coup, SANS les noms, fait son podium (10/6/3 pts d'humour) ; vitesse 3/2/1 (petit bonus) ; deux classements.
   Puis tout le monde voit tout. Sans verdict en 24 h : dévoilé sans points d'humour. Podiums gardés pour toujours (« Meilleurs moments »),

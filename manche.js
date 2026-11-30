@@ -42,7 +42,7 @@ const I = {
 };
 const PLACE = { 1: "Or", 2: "Argent", 3: "Bronze" };
 const PTS = { 1: 10, 2: 6, 3: 3 };
-const CATS = [["drole", "Le plus drôle"], ["maintenant", "Là, maintenant"], ["romane", "Pour moi"]];
+const CATS = [["drole", "Drôle"], ["maintenant", "Maintenant"], ["defi", "Défis"], ["miens", "Les miens"]];
 const ERR = {
   reserve_romane: `Seule ${P} peut faire ça.`, theme_vide: "Écris un thème d'abord.", deja_lancee: "La manche d'aujourd'hui est déjà lancée.",
   profil_manquant: "Crée d'abord ton profil dans Querida.", pas_dans_le_jeu: "Tu ne participes pas à la manche du jour.",
@@ -371,12 +371,13 @@ function launchLayer(){
   const el = layer("La manche du jour", "");
   const body = el.querySelector(".qd-body");
   const draw = () => {
-    const list = (S.themes || []).filter(t => t.cat === cat);
+    let list = (S.themes || []).filter(t => t.cat === cat);
+    if (cat === "miens") list = list.slice().reverse();
     body.innerHTML = `<div><span class="eyebrow">Choisis le thème</span><h2 class="qd-h">De quoi la bande doit-elle te parler ?</h2></div>
       <div class="qd-seg">${CATS.map(([k, l]) => `<button data-cat="${k}" aria-pressed="${k === cat}">${l}</button>`).join("")}</div>
-      <div class="qd-list">${list.map(t => `<button class="qd-opt" data-t="${esc(t.txt)}" aria-pressed="${pick === t.txt && !custom}"><span>${esc(t.txt)}</span><i>${pick === t.txt && !custom ? I.check : ""}</i></button>`).join("")}</div>
+      ${cat === "miens" && !list.length ? `<div class="qd-empty">Les thèmes que tu écris toi-même seront gardés ici, pour les relancer quand tu veux.</div>` : ""}${list.length ? `<div class="qd-list">${list.map(t => `<button class="qd-opt" data-t="${esc(t.txt)}" aria-pressed="${pick === t.txt && !custom}"><span>${esc(t.txt)}</span><i>${pick === t.txt && !custom ? I.check : ""}</i></button>`).join("")}</div>` : ""}
       <div><span class="eyebrow">Ou écris le tien</span></div>
-      <textarea class="qd-field" id="qd-custom" rows="2" maxlength="90" placeholder="Ex. : Montre-moi ton pire pull">${esc(custom)}</textarea>
+      <textarea class="qd-field" id="qd-custom" rows="2" maxlength="90" placeholder="Ex. : Montre-moi ton pire pull (gardé dans « Les miens »)">${esc(custom)}</textarea>
       <p class="qd-err" id="qd-err"></p>
       <button class="btn" id="qd-go" ${pick || custom.trim().length > 1 ? "" : "disabled"}>${I.bolt}Lancer la manche</button>
       ${RULES}`;
@@ -387,7 +388,7 @@ function launchLayer(){
       if (custom.trim()) body.querySelectorAll(".qd-opt").forEach(o => { o.setAttribute("aria-pressed", "false"); o.querySelector("i").innerHTML = ""; }); };
     body.querySelector("#qd-go").onclick = async ev => {
       const btn = ev.currentTarget; btn.disabled = true; btn.textContent = "Lancement…";
-      const theme = custom.trim() || pick, c = custom.trim() ? "perso" : cat;
+      const theme = custom.trim() || pick, c = (custom.trim() || cat === "miens") ? "perso" : cat;
       try{
         const { data, error } = await db().rpc("manche_launch", { p_code: Q.code(), p_theme: theme, p_cat: c });
         if (error) throw error;

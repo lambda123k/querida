@@ -21,7 +21,7 @@ on conflict (k) do nothing;
 
 create table if not exists public.manche_themes (
   id serial primary key,
-  cat text not null,          -- drole | maintenant | romane
+  cat text not null,          -- drole | maintenant | defi
   txt text not null unique
 );
 
@@ -215,7 +215,13 @@ begin
       where r.status = 'revealed'
       group by author_id) x;
   if ro then
-    select coalesce(jsonb_agg(jsonb_build_object('cat', cat, 'txt', txt) order by id), '[]') into th from manche_themes;
+    -- thèmes tout prêts + ceux que Romane a déjà écrits elle-même (onglet « Les miens »)
+    select coalesce(jsonb_agg(z.x order by z.o, z.k), '[]') into th from (
+      select 0 o, id::text k, jsonb_build_object('cat', cat, 'txt', txt) x0 from manche_themes
+      union all
+      select 1, to_char(max(opened_at), 'YYYYMMDDHH24MISS'), jsonb_build_object('cat', 'miens', 'txt', theme)
+        from manche_rounds where launched_by = 'romane' and cat = 'perso' group by theme
+    ) z(o, k, x);
   end if;
   return jsonb_build_object('now', now(), 'today', _manche_today(), 'romane', ro, 'banned', _manche_banned(p_me),
     'rounds', rounds, 'board', lb, 'themes', coalesce(th, '[]'::jsonb));
@@ -327,38 +333,21 @@ end $$;
 
 -- ---------- thèmes tout prêts ----------
 insert into public.manche_themes (cat, txt) values
-  ('drole', 'Ta pire tête du jour'),
-  ('drole', 'La photo la plus moche de ta galerie'),
-  ('drole', 'Ton meilleur accent espagnol'),
-  ('drole', 'Imite Romane en vocal'),
-  ('drole', 'Ta plus grosse honte de la semaine'),
-  ('drole', 'Le truc le plus bizarre autour de toi'),
-  ('drole', 'Fais la pub de l''objet le plus nul de ta chambre'),
-  ('drole', 'Ta meilleure blague'),
-  ('drole', 'Recrée une photo connue de Romane'),
-  ('drole', 'Imite un animal'),
-  ('drole', 'Invente un surnom à Romane'),
-  ('drole', 'Ton pire talent caché'),
-  ('drole', 'Résume ta journée en une phrase dramatique'),
-  ('drole', 'Ta meilleure imitation d''un prof'),
-  ('maintenant', 'Montre ce que tu fais là, maintenant'),
-  ('maintenant', 'Ce que tu manges'),
-  ('maintenant', 'La vue de ta fenêtre'),
-  ('maintenant', 'Ton ciel en ce moment'),
-  ('maintenant', 'Ce que tu écoutes'),
-  ('maintenant', 'Tes pieds, là, tout de suite'),
-  ('maintenant', 'Le dernier truc que tu as acheté'),
-  ('maintenant', 'Ton fond d''écran'),
-  ('maintenant', 'Le bruit autour de toi'),
-  ('maintenant', 'Ta tête en ce moment, sans filtre'),
-  ('maintenant', 'Ce qu''il y a dans ta poche ou ton sac'),
-  ('maintenant', 'Ton plus beau selfie du jour'),
-  ('romane', 'Un souvenir avec Romane'),
-  ('romane', 'Ce qui t''a fait penser à elle aujourd''hui'),
-  ('romane', 'Un conseil pour sa vie en Espagne'),
-  ('romane', 'Ce qu''elle rate en France cette semaine'),
-  ('romane', 'Une chanson qui lui ressemble'),
-  ('romane', 'Un mot en espagnol, sans tricher'),
-  ('romane', 'Dis-lui ce qui te manque chez elle'),
-  ('romane', 'Votre coin préféré, en photo')
+  ('drole', 'Ta pire photo de toi de l''année'),
+  ('drole', 'Imite Romane quand elle a faim'),
+  ('drole', 'Fais une pub de 15 s pour un objet nul autour de toi'),
+  ('drole', 'Ton dernier screen, sans contexte'),
+  ('drole', 'Recrée une affiche de film avec ce que tu as chez toi'),
+  ('drole', 'Chante le refrain d''une chanson en espagnol inventé'),
+  ('drole', 'Explique ta journée comme un reportage de BFM'),
+  ('drole', 'La photo la plus « ça va mal finir » de ta galerie'),
+  ('maintenant', 'Ton assiette, quoi qu''il y ait dedans'),
+  ('maintenant', 'Ce que tu vois si tu tournes la tête à gauche'),
+  ('maintenant', 'Ton dernier achat, assume'),
+  ('maintenant', 'Le bruit autour de toi en 10 secondes'),
+  ('maintenant', 'Ta tête, là, sans filtre ni deuxième essai'),
+  ('defi', 'Fais rire un inconnu et prouve-le'),
+  ('defi', 'Le truc le plus orange que tu trouves en 5 minutes'),
+  ('defi', 'Trouve quelque chose qui ressemble à Romane'),
+  ('defi', 'Un selfie avec quelqu''un de la bande, le premier qui y arrive gagne')
 on conflict (txt) do nothing;
