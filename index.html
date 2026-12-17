@@ -1318,6 +1318,7 @@ if (role === "ami" || role === "romane"){
     loadScript("colis.js?v=1").catch(() => {});
     if (role === "ami") loadScript("baron.js?v=60").catch(() => {});
     // la manche du jour (manche.js) est arrêtée depuis le 17 déc. 2026
+    loadScript("capchat.js?v=1").catch(() => {});
   }catch(e){}
 }
 window.addEventListener("pageshow", e => { if (e.persisted) refreshIfStale(); });

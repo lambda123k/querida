@@ -183,3 +183,10 @@ Garde-fous : une même cible au plus une fois / 30 min ; tout est affiché sur L
 ## 17 déc. 2026 : la manche du jour est ARRÊTÉE (demande de Naim : « ça ne prend pas »)
 - Réveil `querida-manche` supprimé (cron.unschedule) : plus de lancement auto à 18 h ni de notifications.
 - `manche.js` n'est plus chargé (index.html). Tables `manche_*`, fonction `manche` et fichiers gardés, au cas où.
+
+## Discussion privée sous les capsules (codée le 17 déc. 2026, branche `discussion`, PAS en ligne)
+- `capchat.js` (préfixe `qy-`) : fil entre Romane et l'auteur de la capsule, seulement eux deux.
+  Romane : sous la capsule ouverte, après les réactions. Ami : dans la fiche colis de sa capsule (si ouverte) ; pastille sur la tuile si réponse non lue.
+- Stockage : `capchat/<capsule>/<date14>__<r|a>__<hasard>.txt` (texte dans le fichier), bucket `capsules`. Pas dans admin.js (privé).
+- Notifications : Romane → auteur via `notify` type "to" ; ami → Romane via le NOUVEAU type "romane" de `notify`
+  (à déployer en même temps : `supabase/functions/notify/index.ts`).
