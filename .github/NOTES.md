@@ -179,3 +179,7 @@ Garde-fous : une même cible au plus une fois / 30 min ; tout est affiché sur L
   `supabase/manche_02_cron.sql`. Médias dans le bucket `capsules`, dossier `manche/<manche>/`.
 - EN LIGNE depuis le 30 nov. 2026 au soir (tables, fonction, réveil querida-manche, écrans). Ancienne procédure : 1) appliquer manche_01.sql, 2) déployer la fonction `manche` (verify_jwt false),
   3) appliquer manche_02_cron.sql, 4) fusionner `manche` dans main. Testé sur Postgres local + Playwright (Romane + 4 amis + Clément).
+
+## 17 déc. 2026 : la manche du jour est ARRÊTÉE (demande de Naim : « ça ne prend pas »)
+- Réveil `querida-manche` supprimé (cron.unschedule) : plus de lancement auto à 18 h ni de notifications.
+- `manche.js` n'est plus chargé (index.html). Tables `manche_*`, fonction `manche` et fichiers gardés, au cas où.
