@@ -186,6 +186,7 @@ Garde-fous : une même cible au plus une fois / 30 min ; tout est affiché sur L
 
 ## Discussion privée sous les capsules (EN LIGNE depuis le 17 déc. 2026 ~17 h 55, notify v6 déployée)
 - `capchat.js` (préfixe `qy-`) : fil entre Romane et l'auteur de la capsule, seulement eux deux.
+  Ouvert 3 jours après l'ouverture de la capsule (`OPEN_MS`), puis figé « gardé en souvenir » (caché s'il est vide).
   Romane : sous la capsule ouverte, après les réactions. Ami : dans la fiche colis de sa capsule (si ouverte) ; pastille sur la tuile si réponse non lue.
 - Stockage : `capchat/<capsule>/<date14>__<r|a>__<hasard>.txt` (texte dans le fichier), bucket `capsules`. Pas dans admin.js (privé).
 - Notifications : Romane → auteur via `notify` type "to" ; ami → Romane via le NOUVEAU type "romane" de `notify`

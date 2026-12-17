@@ -32,6 +32,7 @@ const STYLE = `
 .qy-m.me{align-self:flex-end;background:var(--accent);color:var(--on-accent);border-bottom-left-radius:18px;border-bottom-right-radius:6px}
 .qy-m.qy-wait{opacity:.55}
 .qy-t{font-size:11.5px;color:var(--label3);align-self:center;padding:4px 0 0}
+.qy-limit{font-size:12px;line-height:1.35;color:var(--label3);margin:-4px 0 0}
 .qy-empty{font-size:13.5px;color:var(--label3);margin:0}
 .qy-form{display:flex;gap:8px;align-items:flex-end;margin:0}
 .qy-form textarea{flex:1;min-width:0;resize:none;font:16px/1.35 var(--f);color:var(--label);background:var(--fill);border:0;border-radius:18px;padding:8px 14px;max-height:120px;outline:none}
@@ -104,17 +105,24 @@ function listHTML(id){
   msgs.forEach(m => { if (m.ts - last > 3 * 3600e3) out += `<span class="qy-t">${fmtT(m.ts)}</span>`; last = m.ts; out += `<div class="qy-m ${m.w === mine ? "me" : ""} ${m.wait ? "qy-wait" : ""}">${esc(m.text)}</div>`; });
   return out;
 }
+const OPEN_MS = 3 * 864e5;   // la discussion reste ouverte 3 jours après l'ouverture de la capsule
+function left(id){ const k = cap(id), t = k && Date.parse(k.opened_at); return t ? t + OPEN_MS - Q.now() : OPEN_MS; }
+function leftText(ms){ const h = Math.ceil(ms / 3600e3); if (h <= 1) return "moins d'une heure"; if (h < 24) return h + " h"; const d = Math.floor(h / 24), r = h % 24; return d + " j" + (r ? " " + r + " h" : ""); }
 function boxHTML(id){
+  const ms = left(id), open = ms > 0;
   const k = cap(id), other = ROMANE ? (k && k.author_name ? k.author_name : "l'auteur") : PRENOM;
   const c = cache.get(id), empty = !c || !c.msgs.length;
-  const hint = !c ? "" : empty ? `<p class="qy-empty">${ROMANE ? `Écris un petit mot à ${esc(other)} sur sa capsule.` : `Romane peut t'écrire ici. Tu peux aussi lui écrire en premier.`}</p>` : "";
+  const limit = open ? `<p class="qy-limit">Encore ${leftText(ms)} pour discuter, ensuite le fil est gardé en souvenir.</p>` : `<p class="qy-limit">Discussion fermée, gardée en souvenir.</p>`;
+  const hint = !c || !open ? "" : empty ? `<p class="qy-empty">${ROMANE ? `Écris un petit mot à ${esc(other)} sur sa capsule.` : `Romane peut t'écrire ici. Tu peux aussi lui écrire en premier.`}</p>` : "";
   return `<div class="qy-box" data-qy-cap="${esc(id)}">
-    <div class="qy-head">${ICO.lock}<span>Entre toi et ${esc(other)}</span></div>
+    <div class="qy-head">${ICO.lock}<span>Entre toi et ${esc(other)}</span></div>${limit}
     <div class="qy-list">${listHTML(id)}</div>${hint}
-    <form class="qy-form" data-qy="form"><textarea rows="1" maxlength="1000" placeholder="${ROMANE ? "Écrire à " + esc(other) : "Répondre à " + esc(other)}" aria-label="Message"></textarea><button type="submit" aria-label="Envoyer" disabled>${ICO.send}</button></form>
-    <p class="qy-err" hidden></p></div>`;
+    ${open ? `<form class="qy-form" data-qy="form"><textarea rows="1" maxlength="1000" placeholder="${ROMANE ? "Écrire à " + esc(other) : "Répondre à " + esc(other)}" aria-label="Message"></textarea><button type="submit" aria-label="Envoyer" disabled>${ICO.send}</button></form>
+    <p class="qy-err" hidden></p>` : ""}</div>`;
 }
 function refresh(id){
+  const cc = cache.get(id);
+  if (cc && !cc.msgs.length && left(id) <= 0){ document.querySelectorAll(`[data-qy-cap="${CSS.escape(id)}"]`).forEach(b => b.style.display = "none"); return; }
   document.querySelectorAll(`[data-qy-cap="${CSS.escape(id)}"]`).forEach(box => {
     const ta = box.querySelector("textarea"), keep = ta ? ta.value : "", focus = ta && document.activeElement === ta;
     const tmp = document.createElement("div"); tmp.innerHTML = boxHTML(id); const nb = tmp.firstElementChild;
@@ -174,6 +182,7 @@ document.addEventListener("submit", async e => {
   e.preventDefault(); e.stopPropagation();
   const box = f.closest("[data-qy-cap]"), id = box.dataset.qyCap, ta = f.querySelector("textarea"), text = ta.value.trim().slice(0, 1000);
   if (!text) return;
+  if (left(id) <= 0){ refresh(id); return; }
   ta.value = ""; refresh(id);
   try{ await send(id, text); refresh(id); }
   catch(err){
